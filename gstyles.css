@@ -15,6 +15,10 @@
 .garden img, .garden canvas.px { image-rendering: pixelated; display: block; }
 .pet { touch-action: none; outline-offset: -2px; }
 .pet > * { transform-origin: 50% 50%; }
+.tag { position: absolute; left: 50%; bottom: 100%; translate: -50% 0; margin-bottom: 3px; padding: 1px 7px 2px; pointer-events: none; visibility: hidden; font: 400 16px/1.2 Anton, Impact, sans-serif; white-space: nowrap; color: var(--ink); background: #fffdf3; border: 2px solid var(--ink); }
+.pet.named .tag, .pet:focus-visible .tag { visibility: visible; }
+@media (hover: hover) { .pet:hover .tag { visibility: visible; } }
+.pet:hover, .pet.named { z-index: 3000 !important; }
 .pet::after { content: ""; position: absolute; inset: -8px; }
 .decor, .ball, .fly, .love { pointer-events: none; }
 .love { animation: up .9s steps(9) forwards; }

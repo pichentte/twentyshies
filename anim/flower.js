@@ -281,9 +281,12 @@ const Flower = (() => {
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.max(0.75, Math.sqrt(2.6e6 / (w * h)))));
       renderer.setSize(w, h, false);
       cam.aspect = w / h;
-      cam.updateProjectionMatrix();
       const tan = Math.tan((cam.fov * Math.PI) / 360);
-      far = Math.max(4.6 / (2 * tan), 2.95 / (2 * tan * cam.aspect)) + 0.8;
+      // On tall screens the words go under the bouquet: keep that strip free and lift the bouquet above it.
+      const strip = w < h ? (Math.min(w * 0.56, 240) * 0.41 + 34) / h : 0;
+      const high = 4.6 / (1 - strip), across = 2.95 / cam.aspect, spare = (1 - strip) * Math.max(0, 1 - high / across);
+      far = Math.max(high, across) / (2 * tan) + 0.8;
+      cam.setViewOffset(w, h, 0, (Math.max(0, strip - spare) / 2) * h, w, h);
       U.uScale.value = renderer.domElement.height / (2 * tan);
     };
     resize();

@@ -100,6 +100,33 @@
     });
   }
 
+  // Two more dogs. Yangzhies: brown curls in a white knit sweater. Snuggles: pink, with hot pink ears and feet and a white muzzle.
+  const pup = (c) => (f, s) => {
+    const go = s === "walk" || s === "run", lie = s === "lie", glad = s === "swipe";
+    const up = s === "run" ? [0, 2, 3, 1][f] : glad ? [0, 2, 2, 0][f] : 0, y = 3 - up + (lie ? 4 : 0), nod = s === "idle" && f > 1 ? 1 : 0, wag = f % 2 && !lie ? 1 : 0;
+    return pixels(28, 23, ({ dot, box, oval, line }) => {
+      const h = y + nod;
+      if (!lie) [5, 8, 14, 17].forEach((x, i) => { const [dx, lift] = leg(i, f, go); box(x + dx, y + 14, 2, 5 - lift, i % 2 ? c.fur : c.dark); box(x + dx, y + 17 - lift, 2, 2, c.feet); });
+      box(2 - wag, y + 6, 2, 3, c.fur); box(3, y + 8, 2, 3, c.fur);
+      oval(11, y + 11.6, 7.4, 4.3, c.fur);
+      if (c.knit) { oval(11.5, y + 11.6, 5.6, 4.6, c.knit); box(9, y + 7, 7, 9, c.knit); }
+      oval(19, h + 6, 4.6, 4.3, c.fur);
+      if (c.curls) for (const [x, v] of [[15.5, 3], [18, 1.8], [21, 2]]) oval(x, h + v, 1.6, 1.4, c.fur);
+      oval(23, h + 7.6, 2.8, 2.2, c.muzzle);
+      line();
+      if (c.knit) {
+        for (const x of [8, 10, 12, 14]) for (const v of [9, 11, 13]) dot(x, y + v + (x % 4 ? 0 : 1), c.rib);
+        box(6, y + 15, 10, 1, c.rib); box(15, h + 10, 4, 2, c.knit); box(15, h + 12, 4, 1, c.rib);
+      } else for (const [x, v] of [[6, 11], [8, 13], [10, 10], [12, 12], [7, 14], [14, 14]]) dot(x, y + v, c.dark);
+      box(14, h + 3, 4, 7, INK); box(15, h + 2, 2, 9, INK); box(15, h + 3, 2, 7, c.ear); // ear
+      glad ? box(20, h + 5, 2, 1, INK) : box(20, h + 4, 1, 2, INK);
+      box(24, h + 6, 2, 2, "#17120f"); dot(23, h + 9, "#17120f"); dot(22, h + 8, "#17120f");
+      if (s === "with_ball") oval(24, h + 11, 1.5, 1.5, BALL);
+    });
+  };
+  const yangzhies = pup({ fur: "#a8764a", dark: "#80552f", feet: "#a8764a", ear: "#80552f", muzzle: "#c79a6c", knit: "#f8f3e8", rib: "#d5cbb8", curls: true });
+  const snuggles = pup({ fur: "#f7b7c4", dark: "#e893a8", feet: "#ec3d8f", ear: "#ec3d8f", muzzle: "#fff8f6" });
+
   const ROCK = ["#a9a29a", "#8f8a86", "#b7aa98"].map((col, i) => pixels(10, 8, ({ box, oval, line, dot }) => {
     oval(4.5, 4.2, 3.4 + (i === 1 ? 0.4 : 0), 2.7, col); line();
     box(3, 2, 2, 1, "#d8d1c6"); dot(6, 5, "#6d6864"); dot(5, 6, "#6d6864");
@@ -139,10 +166,12 @@
     };
   };
   const PETS = {
-    dog: { make: gifs("brown", ["idle", "walk", "run", "swipe", "with_ball", "lie"]), speed: 1.1, foot: 0 },
-    duck: { make: gifs("yellow", ["idle", "walk", "run", "swipe", "with_ball"]), speed: 1.25, foot: 0 },
-    lamb: { make: drawn(lamb), speed: 0.9, foot: 0 },
-    bunny: { make: drawn(bunny), speed: 1.05, foot: 0 },
+    dog: { label: "shortbreadies", make: gifs("brown", ["idle", "walk", "run", "swipe", "with_ball", "lie"]), speed: 1.1 },
+    duck: { label: "duckies", make: gifs("yellow", ["idle", "walk", "run", "swipe", "with_ball"]), speed: 1.25 },
+    lamb: { label: "lambies", make: drawn(lamb), speed: 0.9 },
+    bunny: { label: "bunchies", make: drawn(bunny), speed: 1.05 },
+    yangzhies: { label: "yangzhies", make: drawn(yangzhies), speed: 1.1 },
+    snuggles: { label: "snuggles", make: drawn(snuggles), speed: 0.95 },
   };
 
   // --- Garden ---
@@ -157,7 +186,10 @@
 
   const pets = Object.entries(PETS).map(([name, def]) => {
     const el = document.createElement("button"), sprite = def.make();
-    el.className = "pet"; el.setAttribute("aria-label", name); el.append(sprite.el);
+    el.className = "pet"; el.setAttribute("aria-label", def.label);
+    const tag = document.createElement("span");
+    tag.className = "tag"; tag.textContent = def.label;
+    el.append(sprite.el, tag);
     lawn.append(el);
     const [x, y] = spot(), p = { name, def, el, sprite, x, y, tx: x, ty: y, state: "", until: 0, left: false };
     el.addEventListener("pointerdown", (e) => { e.preventDefault(); pet(p); });
@@ -181,11 +213,14 @@
 
   // Petting: a heart every time, a rock once a day from each.
   function pet(p) {
+    p.el.classList.add("named"); // phones have no hover, so a tap shows the name too
+    clearTimeout(p.naming);
+    p.naming = setTimeout(() => p.el.classList.remove("named"), 1800);
     if (p.state === "with_ball") return;
     set(p, "swipe", 1.1);
     const heart = pic(HEART, 9 * u * 0.8, "love");
     lawn.append(heart);
-    heart.style.left = `${p.x - 3.6 * u}px`; heart.style.top = `${p.y - 28 * u}px`; heart.style.zIndex = 5000;
+    heart.style.left = `${p.x - 3.6 * u}px`; heart.style.top = `${p.y - p.el.offsetHeight - 26 - 8 * u}px`; heart.style.zIndex = 5000;
     setTimeout(() => heart.remove(), 900);
     read();
     if (saved.petted[p.name] === today()) return;

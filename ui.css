@@ -69,8 +69,9 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 @keyframes bob { 0%, 100% { transform: none; } 50% { transform: translateY(1.6%) scale(1.012, .985); } }
 
 /* 2. Peekaboo */
-.peek-page { background: var(--ink); }
-.plushies { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; width: min(100cqw, 83cqh); transform: translateY(101%); animation: peek 3.4s .35s forwards; }
+.peek-page { background: var(--red); }
+.plushies { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; width: min(100cqw, 84cqh); transform: translateY(101%); transform-origin: 50% 100%; animation: peek 3.4s .35s forwards, sway 2.4s 3.9s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: none; } 25% { transform: rotate(-1deg) scale(1.01); } 75% { transform: rotate(1deg) scale(1.01); } }
 @keyframes peek {
   0% { transform: translateY(101%); animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
   20%, 38% { transform: translateY(62%); animation-timing-function: cubic-bezier(.6, 0, .8, .3); }
@@ -87,8 +88,10 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 .open #flower { clip-path: circle(150% at 50% 6%); transition: clip-path 1.3s cubic-bezier(.5, 0, .3, 1); }
 #lights-top { pointer-events: none; }
 /* The words beside the bouquet, written on once it has finished. */
-.flower-page > #gotyou { inset: auto 92px calc(22px + env(safe-area-inset-bottom)) auto; width: min(56cqw, 240px); height: auto; fill: var(--red); pointer-events: none; clip-path: inset(-10% 100% -10% 0); }
-.flower-page.said > #gotyou { clip-path: inset(-10% -2% -10% 0); transition: clip-path 1.5s linear; }
+.flower-page > #gotyou { inset: auto 92px calc(22px + env(safe-area-inset-bottom)) auto; width: min(56cqw, 240px); height: auto; fill: var(--red); pointer-events: none; }
+#gotyou path { clip-path: inset(-10% 100% -10% 0); }
+.said > #gotyou path { clip-path: inset(-10% -2% -10% 0); transition: clip-path 1.1s linear; }
+.said > #gotyou path + path { transition-delay: 1.1s; }
 .glass { fill: #3b2f28; stroke: #6d584a; stroke-width: 1.6; }
 .halo { fill: var(--c); opacity: 0; }
 /* One bulb blinks to say: tap. */
@@ -168,7 +171,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
   #polaroids { --w: min(20cqw, 42cqh); }
   #polaroids .polaroid { left: var(--wx); top: var(--wy); rotate: var(--wr); }
   .letter-page { padding: 9cqh 7cqw; }
-  .flower-page > #gotyou { inset: 42cqh 5cqw auto auto; width: min(27cqw, 74cqh); }
+  .flower-page > #gotyou { inset: 36cqh 5cqw auto auto; width: min(27cqw, 74cqh); }
   .wishcard { left: 5cqw; top: 50%; translate: 0 -50%; width: min(27cqw, 330px); }
 }
 
