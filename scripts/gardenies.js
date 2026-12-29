@@ -358,6 +358,39 @@
   tune.preload = "none";
   tune.volume = 0.7;
   const quiet = () => { try { return localStorage.getItem("music") === "off"; } catch { return false; } }; // she muted the music
+  // Background music, kept low. It starts on her first tap, stops for the film, and the button turns it off and on.
+  const LOW = 0.15;
+  const music = (() => {
+    const button = $("#sound"), song = new Audio("audio/bgmusic.mp3");
+    let on = !quiet(), begun = false, sound = null;
+    song.loop = true; song.preload = "none";
+    // iPhones ignore a page's volume setting, so the sound goes through a volume knob of our own.
+    const wire = () => {
+      if (sound) return;
+      try {
+        sound = new (window.AudioContext || window.webkitAudioContext)();
+        const knob = sound.createGain();
+        knob.gain.value = LOW;
+        sound.createMediaElementSource(song).connect(knob).connect(sound.destination);
+      } catch { song.volume = LOW; }
+    };
+    const sync = () => {
+      button.setAttribute("aria-pressed", on);
+      if (begun && on && story.hidden && !document.hidden) { wire(); sound?.resume?.().catch(() => {}); song.play().catch(() => {}); }
+      else song.pause();
+    };
+    button.addEventListener("click", () => {
+      on = !on; begun = true;
+      try { localStorage.setItem("music", on ? "on" : "off"); } catch { /* storage blocked */ }
+      sync();
+    });
+    // The music button decides for itself; any other tap starts the music, or restarts it if the phone stopped it.
+    stage.addEventListener("click", (e) => { if (!button.contains(e.target)) { begun = true; if (on) wire(); sync(); } });
+    document.addEventListener("visibilitychange", sync);
+    sync();
+    return { sync };
+  })();
+
   let film = 0;
   function play() {
     if (busy) return;
@@ -368,6 +401,7 @@
     const act = (a, state) => { if (a.state !== state) { a.state = state; a.s.set(state); } };
     slates[0].hidden = false; slates[1].hidden = true; huh.hidden = true;
     story.hidden = false;
+    music.sync();
     let t = 0, before = 0, roll = 0;
     const ease = (a, b) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
 
@@ -450,7 +484,7 @@
     };
     requestAnimationFrame(frame);
   }
-  function stopFilm() { film++; tune.pause(); story.hidden = true; cast.replaceChildren(); busy = false; showRocks(); }
+  function stopFilm() { film++; tune.pause(); story.hidden = true; music.sync(); cast.replaceChildren(); busy = false; showRocks(); }
   document.addEventListener("visibilitychange", () => { // the film waits while she is in another app, so the music does too
     if (story.hidden) return;
     if (document.hidden) tune.pause(); else if (!quiet()) tune.play().catch(() => {});
