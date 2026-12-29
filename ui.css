@@ -1,0 +1,160 @@
+:root {
+  --cream: #f7edd8;
+  --red: #c8202b;
+  --deep: #8e1219;
+  --ink: #17120f;
+  --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .16 0 0 0 0 .08 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; background: var(--ink); overflow: hidden; overscroll-behavior: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+img { display: block; -webkit-user-drag: none; user-select: none; }
+
+/* Fills any screen. Wide screens get their own layouts at the end of this file. */
+#stage { position: relative; width: 100%; user-select: none; -webkit-user-select: none; height: 100vh; height: 100dvh; margin: 0 auto; overflow: hidden; container-type: size; }
+.page { position: absolute; inset: 0; overflow: hidden; }
+
+#next {
+  position: absolute; z-index: 5; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom));
+  width: 56px; height: 56px; padding: 14px;
+  background: var(--cream); color: var(--ink);
+  border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
+}
+/* Left on the box page, so it does not cover the watermark. */
+#stage:has(.box-page:not([hidden])) #next { right: auto; left: 14px; }
+#next:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 var(--ink); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* 1. Box */
+.box-page { background: var(--red); }
+.name {
+  position: absolute; top: calc(14px + env(safe-area-inset-top)); left: 16px; right: 16px;
+  font: 400 27cqw/1.06 Anton, Impact, sans-serif; text-transform: uppercase; color: var(--cream);
+}
+.name span { display: block; width: max-content; white-space: nowrap; }
+.box { position: absolute; left: 50%; bottom: 0; width: min(100cqw, 62cqh); aspect-ratio: 898 / 928; transform: translateX(-50%); outline: none; }
+.box > * { position: absolute; left: 0; width: 100%; }
+.inside, .lid, .tips { top: 0; height: 100%; overflow: visible; }
+.qoobee { top: 0; transform: translateY(84%); transform-origin: 50% 100%; }
+.front, .heart { bottom: 0; }
+.heart { clip-path: polygon(15% 47%, 46% 60%, 46% 100%, 15% 100%); }
+.box { animation: nudge 2.6s 1s infinite; }
+@keyframes nudge {
+  0%, 78%, 100% { transform: translateX(-50%) rotate(0); }
+  82%, 90% { transform: translateX(-50%) rotate(-1.6deg); }
+  86%, 94% { transform: translateX(-50%) rotate(1.6deg); }
+}
+.box.shake { animation: shake .4s linear; }
+@keyframes shake {
+  0%, 100% { transform: translateX(-50%); }
+  20%, 60% { transform: translateX(-52%) rotate(-3deg); }
+  40%, 80% { transform: translateX(-48%) rotate(3deg); }
+}
+.box.open { animation: none; }
+.box.open .lid, .box.open .heart { display: none; }
+.box:not(.open) .front, .box:not(.open) .tips, .box:not(.open) .qoobee, .box:not(.open) .inside { visibility: hidden; }
+.box.open .qoobee { animation: pop .95s cubic-bezier(.3, .7, .4, 1) forwards, bob 1.8s 1s ease-in-out infinite; }
+@keyframes pop {
+  0% { transform: translateY(84%) scale(.94, 1.06); }
+  38% { transform: translateY(-8%) scale(.95, 1.06); }
+  58% { transform: translateY(3%) scale(1.04, .95); }
+  76% { transform: translateY(-3%) scale(.99, 1.02); }
+  100% { transform: none; }
+}
+@keyframes bob { 0%, 100% { transform: none; } 50% { transform: translateY(1.6%) scale(1.012, .985); } }
+
+/* 2. Peekaboo */
+.peek-page { background: var(--ink); }
+.plushies { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; width: min(100cqw, 83cqh); transform: translateY(101%); animation: peek 3.4s .35s forwards; }
+@keyframes peek {
+  0% { transform: translateY(101%); animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  20%, 38% { transform: translateY(62%); animation-timing-function: cubic-bezier(.6, 0, .8, .3); }
+  47%, 64% { transform: translateY(101%); animation-timing-function: cubic-bezier(.2, .8, .3, 1); }
+  84% { transform: translateY(0); }
+  90% { transform: translateY(2.5%); }
+  100% { transform: none; }
+}
+
+/* 3. Flower */
+.flower-page { background: var(--ink); }
+.flower-page > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#flower { background: var(--cream); clip-path: circle(0 at 50% 6%); }
+.open #flower { clip-path: circle(150% at 50% 6%); transition: clip-path 1.3s cubic-bezier(.5, 0, .3, 1); }
+#lights-top { pointer-events: none; }
+.glass { fill: #3b2f28; stroke: #6d584a; stroke-width: 1.6; }
+.halo { fill: var(--c); opacity: 0; }
+/* One bulb blinks to say: tap. */
+#lights-top .bulb:nth-of-type(3) .glass { animation: blink 1.5s steps(1) infinite; }
+@keyframes blink { 0%, 100% { fill: #3b2f28; } 45%, 75% { fill: var(--c); } }
+.lit .glass { animation: on .01s calc(var(--n) * var(--gap)) forwards; }
+.lit #lights-top .bulb:nth-of-type(3) .glass { animation: on .01s forwards; }
+@keyframes on { to { fill: var(--c); } }
+.lit .halo { animation: halo .3s calc(var(--n) * var(--gap)) forwards; }
+@keyframes halo { 0% { opacity: .55; } 100% { opacity: .2; } }
+
+/* Cake */
+.cake-page { background: var(--red); }
+#cake { position: absolute; inset: 0; }
+#cake canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+.candle { position: absolute; translate: -50% -50%; }
+.candle.out { display: none; }
+.wishcard {
+  position: absolute; left: 50%; top: 7%; translate: -50% 0; rotate: -2deg; width: min(78cqw, 330px); padding: 18px 20px 14px; text-align: center;
+  background: var(--paper), #fffdf3; color: var(--ink); box-shadow: 7px 8px 0 var(--ink); pointer-events: none; animation: card .3s cubic-bezier(.2, 1.6, .5, 1);
+}
+.wishcard p { font: 400 32px/1 "Nanum Pen Script", cursive; }
+.wishcard b { display: block; margin-top: 6px; font: 400 74px/1.05 Anton, Impact, sans-serif; color: var(--red); }
+@keyframes card { from { scale: .4; } }
+
+/* Picnic and letter */
+.gingham {
+  --s: 26px;
+  background-color: #fffaf0;
+  background-image:
+    repeating-linear-gradient(0deg, rgb(200 32 43 / .5) 0 var(--s), transparent var(--s) calc(2 * var(--s))),
+    repeating-linear-gradient(90deg, rgb(200 32 43 / .5) 0 var(--s), transparent var(--s) calc(2 * var(--s)));
+}
+#polaroids { --w: min(43cqw, 30cqh); }
+.polaroid {
+  position: absolute; left: var(--x); top: var(--y); rotate: var(--r); width: var(--w);
+  padding: calc(var(--w) * .056) calc(var(--w) * .056) calc(var(--w) * .21);
+  background: var(--paper), #fffdf6; border: 1px solid #cdbfa5;
+  box-shadow: 5px 6px 0 rgb(23 18 15 / .85);
+}
+.polaroid:active { translate: 2px 2px; }
+.polaroid > * { width: 100%; aspect-ratio: 1; object-fit: cover; }
+
+.blank { display: grid; place-items: center; background: #d9cbb0; color: var(--ink); font: 400 calc(var(--w) * .115)/1 Anton, Impact, sans-serif; }
+#big { position: absolute; inset: 0; z-index: 9; background: var(--red); display: grid; place-items: center; }
+#big { --w: min(88cqw, 72cqh); }
+#big .polaroid { position: relative; left: 0; top: 0; rotate: 0deg; }
+#big .polaroid > img { aspect-ratio: auto; max-height: 68cqh; object-fit: contain; }
+
+.letter-page { overflow-y: auto; padding: 9cqh 7cqw; }
+.note {
+  position: relative; max-width: 640px; margin: 0 auto; min-height: 78cqh; padding: 58px clamp(26px, 5cqw, 60px) 44px; user-select: text; -webkit-user-select: text;
+  background: var(--paper), #fffdf3; box-shadow: 8px 9px 0 rgb(23 18 15 / .85); rotate: -1.2deg;
+  font: 400 30px/38px "Nanum Pen Script", cursive; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere;
+}
+.note::before {
+  content: ""; position: absolute; top: -16px; left: 50%; width: 110px; height: 34px;
+  translate: -50% 0; rotate: 2deg; background: var(--red);
+}
+
+/* Laptops, desktops, and phones on their side */
+@container (min-aspect-ratio: 1.0001) {
+  .name { top: 0; bottom: 0; left: 4cqw; right: auto; width: 48cqw; display: flex; flex-direction: column; justify-content: center; }
+  .box { left: 75%; width: min(40cqw, 88cqh); }
+  .gingham { --s: 34px; }
+  #polaroids { --w: min(20cqw, 42cqh); }
+  #polaroids .polaroid { left: var(--wx); top: var(--wy); rotate: var(--wr); }
+  .letter-page { padding: 9cqh 7cqw; }
+  .wishcard { left: 5cqw; top: 50%; translate: 0 -50%; width: min(27cqw, 330px); }
+}
+
+/* Phones on their side: keep the arrow off her name. */
+@container (min-aspect-ratio: 1.0001) and (max-height: 480px) {
+  .name { bottom: 72px; }
+}

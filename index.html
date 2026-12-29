@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#c8202b">
+<title>Kawaii Kyshies</title>
+<link rel="icon" type="image/png" href="art/plushkins.png">
+<link rel="apple-touch-icon" href="art/home.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Nanum+Pen+Script&display=swap">
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<main id="stage">
+
+  <section class="page box-page" data-page="box">
+    <h1 class="name"><span>Kawaii</span><span>Kyshies</span></h1>
+    <button class="box" aria-label="Open the box">
+      <svg class="inside" viewBox="0 0 898 928" aria-hidden="true">
+        <path d="M72 628 L380 515 L858 628 L532 770 Z" fill="#9a6a32" stroke="#6b1410" stroke-width="15" stroke-linejoin="round"/>
+      </svg>
+      <svg class="tips" viewBox="0 0 898 928" aria-hidden="true">
+        <g stroke="#6b1410" stroke-width="15" stroke-linejoin="round">
+          <path d="M20 700 L-62 822 L-62 890 L20 836 Z" fill="#c4a95f"/>
+          <path d="M880 658 L962 772 L962 812 L880 850 Z" fill="#f9e3aa"/>
+        </g>
+      </svg>
+      <img class="qoobee" src="art/qbox.webp" alt="Qoobee">
+      <img class="front" src="art/qboxfront.webp" alt="">
+      <svg class="lid" viewBox="0 0 898 928" aria-hidden="true">
+        <g stroke="#6b1410" stroke-width="15" stroke-linejoin="round">
+          <path d="M72 628 L532 770 L532 960 L90 960 Z" fill="#f9e3aa"/>
+          <path d="M532 770 L858 628 L842 960 L532 960 Z" fill="#c6a75e"/>
+          <path d="M72 628 L380 515 L858 628 L532 770 Z" fill="#f9e3aa"/>
+          <path d="M267 688 L589 564 L660 581 L336 709 L336 790 L267 769 Z" fill="#c8202b"/>
+        </g>
+      </svg>
+      <img class="heart" src="art/qboxfront.webp" alt="">
+    </button>
+  </section>
+
+  <section class="page peek-page" data-page="peek" hidden>
+    <img class="plushies" src="art/smolplushies.webp" alt="The plushies">
+  </section>
+
+  <section class="page flower-page" data-page="flower" hidden>
+    <svg id="lights" aria-hidden="true"></svg>
+    <canvas id="flower" aria-label="A bunny sitting on a bouquet"></canvas>
+    <svg id="lights-top" aria-hidden="true"></svg>
+  </section>
+
+  <section class="page cake-page" data-page="cake" hidden>
+    <div id="cake"></div>
+  </section>
+
+  <section class="page gingham picnic-page" data-page="picnic" hidden>
+    <div id="polaroids"></div>
+  </section>
+
+  <section class="page gingham letter-page" data-page="letter" hidden>
+    <article class="note">
+      <p>[PLACEHOLDER]</p>
+    </article>
+  </section>
+
+  <button id="next" aria-label="Next" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h16M12 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.5"/></svg>
+  </button>
+
+  <div id="big" hidden></div>
+</main>
+<script src="anim/flower.js"></script>
+<script src="scripts/cake.js"></script>
+<script src="scripts/tryin.js"></script>
+</body>
+</html>
