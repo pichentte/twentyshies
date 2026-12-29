@@ -1,0 +1,53 @@
+/* Our gardenies. Colours, paper and the full-screen stage come from ui.css. */
+.garden { --grass: #7f9d4e; background: var(--grass); color: var(--ink); --sky: max(27cqh, 178px); --bar: calc(112px + env(safe-area-inset-bottom)); }
+.garden::before { content: ""; position: absolute; inset: 0 0 auto; height: var(--sky); background: var(--paper), var(--cream); }
+
+.back { position: absolute; z-index: 3; top: calc(12px + env(safe-area-inset-top)); left: 14px; width: 44px; height: 44px; padding: 9px; color: var(--ink); background: #fffdf3; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+.garden h1 { position: absolute; z-index: 1; left: 0; right: 0; top: calc(66px + env(safe-area-inset-top)); text-align: center; font: 400 min(15.5cqw, 11cqh)/1.1 Anton, Impact, sans-serif; text-transform: uppercase; color: var(--red); white-space: nowrap; }
+
+.fence {
+  position: absolute; left: 0; right: 0; top: calc(var(--sky) - 44px); height: 52px; border-bottom: 4px solid var(--ink);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 13' shape-rendering='crispEdges'%3E%3Cpath d='M0 5h9v3H0zM0 10h9v3H0z' fill='%2317120f'/%3E%3Cpath d='M0 6h9v1H0zM0 11h9v1H0z' fill='%23fffdf3'/%3E%3Cpath d='M3 0h2v1h1v1h1v11H1V2h1V1h1z' fill='%2317120f'/%3E%3Cpath d='M3 1h2v1h1v11H2V2h1z' fill='%23fffdf3'/%3E%3C/svg%3E") 0 0 / 36px 52px repeat-x;
+}
+
+#lawn { position: absolute; isolation: isolate; left: 0; right: 0; top: calc(var(--sky) + 8px); bottom: var(--bar); }
+#lawn > *, #thrower > * { position: absolute; left: 0; top: 0; }
+.garden img, .garden canvas.px { image-rendering: pixelated; display: block; }
+.pet { touch-action: none; outline-offset: -2px; }
+.pet > * { transform-origin: 50% 50%; }
+.pet::after { content: ""; position: absolute; inset: -8px; }
+.decor, .ball, .fly, .love { pointer-events: none; }
+.love { animation: up .9s steps(9) forwards; }
+@keyframes up { from { translate: 0 0; } to { translate: 0 -34px; } }
+
+#lawn > #pile { left: 14px; top: auto; bottom: 6px; pointer-events: none; }
+#pile > * { position: absolute; }
+#pile b { left: 0; bottom: 0; min-width: 40px; padding: 2px 9px; text-align: center; font: 400 26px/1.25 Anton, Impact, sans-serif; background: #fffdf3; border: 3px solid var(--ink); }
+
+.bar { position: absolute; z-index: 2; left: 14px; right: 14px; bottom: calc(42px + env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 14px; }
+.bar button { flex: 0 1 230px; height: 56px; font: 400 24px/1 Anton, Impact, sans-serif; text-transform: uppercase; background: var(--cream); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+.bar #train { background: var(--red); color: var(--cream); }
+.bar button:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: 1px 1px 0 var(--ink); }
+.bar button:disabled, .bar #train:disabled { background: #b9bf98; color: #4d5236; box-shadow: none; transform: translate(4px, 4px); cursor: default; }
+
+.credits { position: absolute; left: 10px; right: 10px; bottom: calc(9px + env(safe-area-inset-bottom)); text-align: center; font: 11px/1.3 system-ui, sans-serif; }
+.credits a { color: inherit; }
+
+#training { position: absolute; inset: 0; z-index: 9; background: #fffdf6; }
+#throw { position: absolute; inset: 6cqh 0 24cqh; width: 100%; height: 70cqh; }
+#thrower { position: absolute; right: 6cqw; bottom: 7cqh; }
+#thrower.hop { animation: hop .4s steps(6); }
+@keyframes hop { 50% { transform: translateY(-34px); } }
+
+@container (min-aspect-ratio: 1.0001) {
+  .garden h1 { top: calc(8px + env(safe-area-inset-top)); font-size: 13cqh; }
+  #throw { inset: 5cqh 0; height: 90cqh; }
+}
+@container (max-height: 480px) {
+  .garden::before, .fence, #lawn { --sky: 27cqh; }
+  .fence { top: calc(var(--sky) - 32px); height: 40px; background-size: 27px 39px; }
+  .bar { bottom: 30px; }
+  .bar button { height: 44px; font-size: 20px; }
+  #lawn { bottom: 82px; }
+  .credits { bottom: 5px; }
+}

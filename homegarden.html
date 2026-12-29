@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+The dog is by NVPH Studio, CC BY-ND 4.0, files unchanged.
+The rubber duck is by Marc Duiker, from VS Code Pets, under this licence:
+
+MIT License. Copyright (c) 2022 Anthony Shaw
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f7edd8">
+<title>Our gardenies</title>
+<link rel="icon" type="image/png" href="art/plushkins.png">
+<link rel="apple-touch-icon" href="art/home.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="gstyles.css">
+</head>
+<body>
+<main id="stage" class="garden">
+  <a class="back" href="index.html" aria-label="Back">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H5M12 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.5"/></svg>
+  </a>
+  <h1>Our gardenies</h1>
+  <div class="fence"></div>
+  <div id="lawn">
+    <div id="pile"><b id="count">0</b></div>
+  </div>
+  <div class="bar">
+    <button id="ball">throw ball</button>
+    <button id="train">training</button>
+  </div>
+  <p class="credits">
+    Dog: <a href="https://nvph-studio.itch.io/dog-animation-4-different-dogs">NVPH Studio</a>, <a href="https://creativecommons.org/licenses/by-nd/4.0/">CC BY-ND 4.0</a>.
+    Duck: Marc Duiker, <a href="https://github.com/tonybaloney/vscode-pets">VS Code Pets</a>, MIT.
+  </p>
+  <div id="training" hidden>
+    <canvas id="throw" aria-label="Qoobee gets hit by a frisbee"></canvas>
+    <div id="thrower"></div>
+  </div>
+</main>
+<script src="anim/flyin.js"></script>
+<script src="scripts/gardenies.js"></script>
+</body>
+</html>

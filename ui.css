@@ -27,6 +27,9 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 #next:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 var(--ink); }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
+#sound { position: absolute; z-index: 4; inset: calc(10px + env(safe-area-inset-top)) 10px auto auto; width: 44px; height: 44px; padding: 8px; background: var(--cream); color: var(--ink); border: 3px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+#sound[aria-pressed="true"] .slash { display: none; }
+
 /* 1. Box */
 .box-page { background: var(--red); }
 .name {
@@ -142,6 +145,12 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
   content: ""; position: absolute; top: -16px; left: 50%; width: 110px; height: 34px;
   translate: -50% 0; rotate: 2deg; background: var(--red);
 }
+
+.togarden {
+  display: block; width: max-content; margin: 34px auto 12px; padding: 14px 26px; text-decoration: none; text-transform: uppercase;
+  font: 400 26px/1.1 Anton, Impact, sans-serif; background: var(--red); color: var(--cream); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
+}
+.togarden:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 var(--ink); }
 
 /* Laptops, desktops, and phones on their side */
 @container (min-aspect-ratio: 1.0001) {

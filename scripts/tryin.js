@@ -4,6 +4,9 @@
   // An empty string shows a placeholder.
   const PHOTOS = ["", "", "", "", ""];
 
+  // The music file's path, e.g. "art/name.mp3". While this is empty there is no music and no button.
+  const MUSIC = "";
+
   // left %, top %, tilt for each spot on the blanket, on tall and on wide screens
   const TALL = [[5, 5, -7], [51, 9, 5], [27, 33, -2], [4, 60, 6], [47, 63, -5]];
   const WIDE = [[4, 10, -6], [22, 42, 4], [40, 7, -3], [58, 44, 6], [76, 11, -4]];
@@ -32,6 +35,7 @@
     ready = false;
     next.hidden = true;
     page(now).hidden = false;
+    music.follow();
     enter[now]?.();
   }
   const forward = () => {
@@ -59,6 +63,32 @@
     flower() { lights.down(); Flower.stop(); },
     cake() { Cake.stop(); },
   };
+
+  // Music: starts when she taps the box, stops on the cake page so the mic only hears her, loops.
+  const music = (() => {
+    const button = $("#sound"), tune = MUSIC ? new Audio(MUSIC) : null;
+    let on = true, begun = false;
+    try { on = localStorage.getItem("music") !== "off"; } catch { /* storage blocked */ }
+    if (tune) { tune.loop = true; tune.volume = 0.55; }
+    const sync = () => {
+      if (!tune) return;
+      if (begun && on && now !== "cake" && !document.hidden) tune.play().catch(() => {});
+      else tune.pause();
+      button.setAttribute("aria-pressed", on);
+    };
+    button.addEventListener("click", (e) => {
+      e.stopPropagation(); // the page under it also listens for taps
+      on = !on; begun = true;
+      try { localStorage.setItem("music", on ? "on" : "off"); } catch { /* same */ }
+      sync();
+    });
+    document.addEventListener("visibilitychange", sync);
+    return {
+      begin() { begun = true; sync(); },
+      // The button sits inside the page, so on the letter it scrolls away with it.
+      follow() { page(now).append(button); button.hidden = !tune || now === "cake" || now === "box"; sync(); },
+    };
+  })();
 
   // 3. Before the flower: a dark page hung with bulbs. She taps, they light up one by one, and the flower page opens out from them.
   const lights = (() => {
@@ -125,6 +155,7 @@
     e.stopPropagation();
     if (opening) return;
     opening = true;
+    music.begin();
     box.classList.add("shake");
     setTimeout(() => {
       box.classList.replace("shake", "open");
