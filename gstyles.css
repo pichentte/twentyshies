@@ -43,11 +43,33 @@
 #thrower.hop { animation: hop .4s steps(6); }
 @keyframes hop { 50% { transform: translateY(-34px); } }
 
+/* Stinki Mystery */
+#case { position: absolute; z-index: 3; top: calc(12px + env(safe-area-inset-top)); right: 18px; height: 44px; padding: 0 14px; font: 400 19px/1 Anton, Impact, sans-serif; text-transform: uppercase; background: var(--ink); color: #a6e34b; border: 3px solid var(--ink); box-shadow: 4px 4px 0 #6f9a2c; }
+#case:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #6f9a2c; }
+#mystery { position: absolute; inset: 0; z-index: 9; overflow: hidden; background: #2a2547; --line: 46cqh; }
+#mystery::before { content: ""; position: absolute; inset: var(--line) 0 0; background: #46603a; }
+#mystery::after { content: ""; position: absolute; inset: 0; border: solid var(--ink); border-width: 9cqh 0; pointer-events: none; }
+#mystery .fence { top: calc(var(--line) - 48px); }
+#cast { position: absolute; inset: 0; isolation: isolate; }
+#cast > * { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#air { position: absolute; inset: 0; width: 100%; height: 100%; }
+.huh { position: absolute; left: 0; right: 0; top: 14cqh; text-align: center; font: 400 min(38cqw, 24cqh)/1.1 Anton, Impact, sans-serif; color: var(--cream); text-shadow: .05em .06em 0 var(--ink); animation: huh .28s steps(4); }
+@keyframes huh { from { transform: scale(2.6) rotate(-9deg); } }
+.slate { position: absolute; z-index: 1; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--ink); color: #a6e34b; text-transform: uppercase; }
+.slate b { font: 400 min(25cqw, 25cqh)/1.08 Anton, Impact, sans-serif; }
+.slate .kin + .kin { --t: .35s; }
+.slate small { margin-top: 14px; font: 400 min(6cqw, 5cqh)/1.2 Anton, Impact, sans-serif; letter-spacing: .1em; color: var(--cream); animation: late .1s 1.3s both; }
+@keyframes late { from { visibility: hidden; } to { visibility: visible; } }
+.slate .typed { font-size: min(11cqw, 14cqh); color: var(--cream); white-space: nowrap; }
+.typed i { font-style: normal; animation: late .01s calc(var(--i) * 75ms) both; }
+#leave { z-index: 2; }
+
 @container (min-aspect-ratio: 1.0001) {
   .garden h1 { top: calc(8px + env(safe-area-inset-top)); font-size: 13cqh; }
   #throw { inset: 5cqh 0; height: 90cqh; }
 }
 @container (max-height: 480px) {
+  #mystery .fence { top: calc(var(--line) - 36px); }
   .garden::before, .fence, #lawn { --sky: 27cqh; }
   .fence { top: calc(var(--sky) - 32px); height: 40px; background-size: 27px 39px; }
   .bar { bottom: 30px; }

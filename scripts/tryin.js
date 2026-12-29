@@ -47,7 +47,7 @@
   const skip = (name) => { if (name === now) { ready = true; forward(); } };
 
   const enter = {
-    peek() { timer = setTimeout(setReady, 3500); },
+    peek() { timer = setTimeout(setReady, 6900); },
     flower() { lights.hang(); },
     // Runs inside her tap, which phones need before they allow the mic.
     cake() {
@@ -146,6 +146,13 @@
       down() { state = "off"; timers.forEach(clearTimeout); timers = []; },
     };
   })();
+
+  // The film credits: one element per letter, so each can fly in by itself.
+  for (const b of document.querySelectorAll(".kin")) {
+    const word = b.textContent;
+    b.setAttribute("aria-label", word);
+    b.replaceChildren(...[...word].map((c, i) => { const s = document.createElement("i"); s.textContent = c; s.style.setProperty("--i", i); return s; }));
+  }
 
   // 1. Box
   const box = $(".box");

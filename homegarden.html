@@ -38,6 +38,7 @@ OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
   <a class="back" href="index.html" aria-label="Back">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H5M12 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.5"/></svg>
   </a>
+  <button id="case">stinki mystery</button>
   <h1>Our gardenies</h1>
   <div class="fence"></div>
   <div id="lawn">
@@ -45,7 +46,7 @@ OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
   </div>
   <div class="bar">
     <button id="ball">throw ball</button>
-    <button id="train">training</button>
+    <button id="train">trainies</button>
   </div>
   <p class="credits">
     Dog: <a href="https://nvph-studio.itch.io/dog-animation-4-different-dogs">NVPH Studio</a>, <a href="https://creativecommons.org/licenses/by-nd/4.0/">CC BY-ND 4.0</a>.
@@ -54,6 +55,15 @@ OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
   <div id="training" hidden>
     <canvas id="throw" aria-label="Qoobee gets hit by a frisbee"></canvas>
     <div id="thrower"></div>
+  </div>
+  <div id="mystery" hidden>
+    <div class="fence"></div>
+    <div id="cast"></div>
+    <canvas id="air" class="px" aria-hidden="true"></canvas>
+    <b class="huh" hidden>HUH?</b>
+    <div class="slate title"><b class="kin">stinki</b><b class="kin">mystery</b><small>find who's the stinki</small></div>
+    <div class="slate end" hidden><b class="typed">to be continued...</b></div>
+    <button class="back" id="leave" aria-label="Back to the garden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="3.5"/></svg></button>
   </div>
 </main>
 <script src="anim/flyin.js"></script>

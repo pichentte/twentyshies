@@ -333,6 +333,123 @@
     } catch (e) { console.warn("Training could not load:", e); done(); }
   });
 
+  // --- Stinki Mystery: a short film with the garden pets. ---
+  // Training with rocks, a green smell drifts in, everyone follows it to a bush. HUH? To be continued.
+  const story = $("#mystery"), air = $("#air"), cast = $("#cast"), huh = $(".huh"), slates = [$(".slate.title"), $(".slate.end")];
+  for (const b of story.querySelectorAll(".kin, .typed")) {
+    const word = b.textContent;
+    b.setAttribute("aria-label", word);
+    b.replaceChildren(...[...word].map((c, i) => { const s = document.createElement("i"); s.textContent = c; s.style.setProperty("--i", i); if (c === " ") s.style.whiteSpace = "pre"; return s; }));
+  }
+  // Seconds at which each scene starts.
+  const AT = { train: 3.1, smell: 6, sniff: 7.6, follow: 9.6, bush: 14.4, huh: 15.2, eyes: 16.3, end: 18.3, out: 22.5 };
+  const STINK = ["#a6e34b", "#7fbf35", "#c9f27a"];
+  const rockPic = new Image(), bushPics = [];
+  rockPic.src = ROCK[0];
+  for (const open of [0, 1]) bushPics.push(pixels(34, 26, ({ oval, line, dot, box }) => {
+    for (const [x, y, r] of [[8, 18, 6], [16, 11, 8], [25, 17, 7], [17, 19, 7], [10, 12, 5], [23, 10, 5]]) oval(x, y, r, r * 0.95, "#2f5a33");
+    box(3, 21, 27, 4, "#2f5a33"); line();
+    for (const [x, y] of [[9, 9], [13, 6], [19, 5], [24, 8], [6, 16], [28, 16], [21, 21], [9, 21], [14, 22], [26, 22]]) { dot(x, y, "#4f8a4a"); dot(x + 1, y, "#4f8a4a"); dot(x, y + 1, "#4f8a4a"); }
+    box(12, 12, 10, 6, INK);
+    if (open) { box(13, 13, 3, 4, "#fffdf3"); box(18, 13, 3, 4, "#fffdf3"); box(13, 14, 1, 2, INK); box(18, 14, 1, 2, INK); }
+  }));
+
+  let film = 0;
+  function play() {
+    if (busy) return;
+    busy = true;
+    const my = ++film, g = air.getContext("2d");
+    const actors = pets.map((p) => { const s = p.def.make(), el = document.createElement("div"); el.append(s.el); cast.append(el); return { s, el, state: "", x: 0, y: 0, left: false }; });
+    const act = (a, state) => { if (a.state !== state) { a.state = state; a.s.set(state); } };
+    slates[0].hidden = false; slates[1].hidden = true; huh.hidden = true;
+    story.hidden = false;
+    let t = 0, before = 0, roll = 0;
+    const ease = (a, b) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
+
+    const frame = (ms) => {
+      if (my !== film) return;
+      const dt = before ? Math.min(0.05, (ms - before) / 1000) : 0;
+      before = ms; t += dt;
+      if (t > AT.out) return stopFilm();
+      slates[0].hidden = t > AT.train;
+      slates[1].hidden = t < AT.end;
+      huh.hidden = t < AT.huh || t > AT.end;
+
+      // "s" is the size of one pixel-art pixel; everything below is counted in those.
+      const W = story.clientWidth, H = story.clientHeight, s = Math.max(1.8, Math.min(6, W / 100, H / 104)), cw = Math.ceil(W / s), ch = Math.ceil(H / s);
+      if (air.width !== cw || air.height !== ch) { air.width = cw; air.height = ch; air.style.width = `${cw * s}px`; air.style.height = `${ch * s}px`; }
+      g.clearRect(0, 0, cw, ch);
+      const ground = (H * 0.46) / s + 17, side = Math.max(0, (cw - 100) / 2);
+      const walking = t > AT.follow && t < AT.bush;
+      if (walking) roll += dt * 20;
+      story.querySelector(".fence").style.backgroundPositionX = `${-roll * s}px`;
+      for (let i = 0; i < 9; i++) { // grass going by
+        const x = Math.round((((i * 47 - roll) % 230) + 230) % 230) * (cw > 200 ? cw / 200 : 1) - 12, y = Math.round(ground + 30 + ((i * 13) % 11));
+        g.fillStyle = "#334a2b"; for (const [dx, h] of [[0, 2], [2, 4], [4, 2]]) g.fillRect(Math.round(x) + dx, y - h, 1, h);
+      }
+
+      actors.forEach((a, i) => {
+        const row = i % 3, team = i < 3 ? -1 : 1;
+        const tx = cw / 2 + team * (25 + (row === 1 ? 11 : 0)), ty = ground - 2 + row * 13; // two teams, throwing rocks
+        const fx = side + 13 + (i % 3) * 19 + (i > 2 ? 9 : 0), fy = ground + (i > 2 ? 19 : 1); // one group, following
+        const k = ease(AT.follow, AT.follow + 1.3);
+        a.x = tx + (fx - tx) * k; a.y = ty + (fy - ty) * k;
+        a.left = t < AT.sniff - 0.6 + i * 0.12 && team > 0;
+        let hop = 0;
+        if (t < AT.sniff - 0.6) act(a, (t * 1.1 + (team > 0 ? 0.5 : 0) + row * 0.17) % 1 < 0.3 ? "swipe" : "idle");
+        else if (t < AT.follow) { act(a, "idle"); hop = Math.max(0, Math.sin(t * 17 + i)) * 1.3; } // sniffing
+        else if (t < AT.bush) act(a, "walk");
+        else if (t < AT.huh) act(a, "idle");
+        else { act(a, t < AT.huh + 0.9 ? "swipe" : "idle"); hop = Math.max(0, Math.sin(Math.min(1, (t - AT.huh) / 0.4) * Math.PI)) * 9; }
+        a.s.tick(t + i);
+        const r = s / u, w = a.s.el.offsetWidth || 1, h = a.el.offsetHeight || 1;
+        a.s.el.style.transform = a.left ? "scaleX(-1)" : "";
+        a.el.style.transform = `translate(${a.x * s - (a.el.firstChild.offsetWidth || w) * r / 2}px, ${(a.y - hop) * s - h * r}px) scale(${r})`;
+        a.el.style.zIndex = Math.round(a.y);
+      });
+
+      // Rocks going back and forth, until the smell arrives.
+      if (t < AT.sniff) for (let i = 0; i < 3; i++) {
+        const q = t * 1.1 + i * 0.17 + 0.2, there = Math.floor(q) % 2, n = q % 1, reach = 15 + (i === 1 ? 9 : 0), fall = Math.max(0, t - (AT.sniff - 0.6));
+        const from = there ? -1 : 1, x = cw / 2 + from * reach * (1 - 2 * n), y = ground - 11 + i * 13 - Math.sin(n * Math.PI) * 13 + fall * fall * 60;
+        if (y < ground - 2 + i * 13) g.drawImage(rockPic, Math.round(x - 5), Math.round(y - 4));
+      }
+
+      // The bush at the end of the trail.
+      const bushX = side + 84 + Math.max(0, AT.bush - t) * 20, shake = t > AT.bush ? Math.round(Math.sin(t * 38)) * (t % 1.1 < 0.55 ? 1 : 0) : 0;
+      if (t > AT.follow && bushX < cw + 40) {
+        const blink = t > AT.eyes && (t - AT.eyes) % 1.3 < 1.1 ? 1 : 0;
+        g.drawImage(bushPics[blink], Math.round(bushX - 17 + shake), Math.round(ground - 6));
+      }
+
+      // The smell: green ribbons of air.
+      if (t > AT.smell) {
+        const right = Math.min(cw + 4, t > AT.follow ? bushX : cw + 4), head = right - (right + 4) * ease(AT.smell, AT.sniff + 0.2);
+        const left = t > AT.bush ? head + (side + 60 - head) * ease(AT.bush, AT.bush + 1) : head;
+        for (let n = 0; n < 3; n++) {
+          g.fillStyle = STINK[n];
+          for (let x = Math.max(0, Math.floor(left)); x < Math.min(cw, right); x++) {
+            const w = x + roll + t * 14;
+            if ((w + n * 23) % 46 > 33) continue; // gaps, so it reads as wisps
+            const y = ground - 15 + n * 7 + Math.sin(w * 0.16 + n * 1.9) * 3.4 + Math.sin(w * 0.05 + n) * 2.5;
+            g.fillRect(x, Math.round(y), 1, n === 1 ? 2 : 1);
+          }
+        }
+        if (t > AT.bush) for (let n = 0; n < 4; n++) { // rising off the bush
+          const k = (t * 0.6 + n / 4) % 1;
+          g.fillStyle = STINK[n % 3];
+          for (let q = 0; q < 9; q++) g.fillRect(Math.round(bushX - 10 + n * 7 + Math.sin((q + t * 9) * 0.7) * 2), Math.round(ground - 7 - k * 20 - q), 1, 1);
+        }
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+  function stopFilm() { film++; story.hidden = true; cast.replaceChildren(); busy = false; showRocks(); }
+  $("#case").addEventListener("click", play);
+  $("#leave").addEventListener("click", stopFilm);
+  slates[1].addEventListener("click", stopFilm);
+
   addEventListener("storage", () => { read(); showRocks(); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { read(); if (!busy) showRocks(); } });
 
@@ -342,7 +459,7 @@
     const dt = last ? Math.min(0.05, (ms - last) / 1000) : 0;
     last = ms;
     clock += dt;
-    if (training.hidden) { moveBall(dt); for (const p of pets) movePet(p, dt); }
+    if (training.hidden && story.hidden) { moveBall(dt); for (const p of pets) movePet(p, dt); }
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
