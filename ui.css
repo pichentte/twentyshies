@@ -86,6 +86,9 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 #flower { background: var(--cream); clip-path: circle(0 at 50% 6%); }
 .open #flower { clip-path: circle(150% at 50% 6%); transition: clip-path 1.3s cubic-bezier(.5, 0, .3, 1); }
 #lights-top { pointer-events: none; }
+/* The words beside the bouquet, written on once it has finished. */
+.flower-page > #gotyou { inset: auto 92px calc(22px + env(safe-area-inset-bottom)) auto; width: min(56cqw, 240px); height: auto; fill: var(--red); pointer-events: none; clip-path: inset(-10% 100% -10% 0); }
+.flower-page.said > #gotyou { clip-path: inset(-10% -2% -10% 0); transition: clip-path 1.5s linear; }
 .glass { fill: #3b2f28; stroke: #6d584a; stroke-width: 1.6; }
 .halo { fill: var(--c); opacity: 0; }
 /* One bulb blinks to say: tap. */
@@ -103,6 +106,11 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 #cake canvas { width: 100%; height: 100%; display: block; touch-action: none; }
 .candle { position: absolute; translate: -50% -50%; }
 .candle.out { display: none; }
+/* Wind blowing at the candles: the hint to blow. */
+.wind { position: absolute; left: 50%; top: 50%; width: min(64cqw, 46cqh); translate: 6% -205%; pointer-events: none; overflow: visible; }
+.wind path { fill: none; stroke: var(--cream); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 100 300; stroke-dashoffset: 101; }
+.wind.gust path { animation: gust 1.7s var(--d) ease-in-out; }
+@keyframes gust { from { stroke-dashoffset: 101; } to { stroke-dashoffset: -101; } }
 .wishcard {
   position: absolute; left: 50%; top: 7%; translate: -50% 0; rotate: -2deg; width: min(78cqw, 330px); padding: 18px 20px 14px; text-align: center;
   background: var(--paper), #fffdf3; color: var(--ink); box-shadow: 7px 8px 0 var(--ink); pointer-events: none; animation: card .3s cubic-bezier(.2, 1.6, .5, 1);
@@ -160,6 +168,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
   #polaroids { --w: min(20cqw, 42cqh); }
   #polaroids .polaroid { left: var(--wx); top: var(--wy); rotate: var(--wr); }
   .letter-page { padding: 9cqh 7cqw; }
+  .flower-page > #gotyou { inset: 42cqh 5cqw auto auto; width: min(27cqw, 74cqh); }
   .wishcard { left: 5cqw; top: 50%; translate: 0 -50%; width: min(27cqw, 330px); }
 }
 

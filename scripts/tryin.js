@@ -130,7 +130,7 @@
     function open() {
       state = "open";
       view.classList.add("open");
-      Flower.start($("#flower"), () => setReady("flower")).catch((e) => {
+      Flower.start($("#flower"), () => { view.classList.add("said"); setReady("flower"); }).catch((e) => {
         console.warn("Flower could not run, skipping it:", e);
         skip("flower");
       });
@@ -142,7 +142,7 @@
       timers.push(setTimeout(open, count * gap + 800));
     });
     return {
-      hang() { state = "dark"; view.classList.remove("lit", "open"); count = draw(); },
+      hang() { state = "dark"; view.classList.remove("lit", "open", "said"); count = draw(); },
       down() { state = "off"; timers.forEach(clearTimeout); timers = []; },
     };
   })();

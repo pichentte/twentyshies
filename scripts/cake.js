@@ -568,6 +568,10 @@ const Cake = (() => {
     size();
     addEventListener("resize", size);
 
+    // Every few seconds wind blows in from the right and bends the flames, until she puts them out.
+    const wind = root.querySelector(".wind");
+    let gustAt = 0.9;
+
     let frame, t = 0, last = 0, sway = 1;
     const v = new T.Vector3();
     const tick = (ms) => {
@@ -621,7 +625,14 @@ const Cake = (() => {
       sway += ((phase === "cut" ? 0 : 1) - sway) * Math.min(1, dt * 2);
       frameUp(0.09 * Math.sin(t * 0.5) * sway); // the camera sways, so the shadows can stay put
       cake.updateMatrixWorld();
-      const lean = root.classList.contains("blowing") ? 1 : 0;
+      const real = root.classList.contains("blowing");
+      if (phase === "candles" && t > gustAt) {
+        gustAt = t + 4.4;
+        wind.classList.remove("gust"); wind.getBoundingClientRect(); wind.classList.add("gust");
+      }
+      if (phase !== "candles" && !wind.hasAttribute("hidden")) wind.setAttribute("hidden", "");
+      const since = t - (gustAt - 4.4), puff = phase === "candles" && since > 0.45 && since < 1.7;
+      const lean = real ? 1 : puff ? 0.8 + 0.2 * Math.sin(t * 26) : 0;
       candles.forEach((c, i) => {
         const out = buttons[i].classList.contains("out");
         c.fu.uT.value += dt;
@@ -667,11 +678,14 @@ const Cake = (() => {
     stream = ctx = null;
   }
 
-  async function openMic() {
+  // The sound part has to be opened inside her tap. The question waits until she has seen the wind.
+  async function openMic(seen) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!navigator.mediaDevices?.getUserMedia || !AC) return;
     const mine = (ctx = new AC());
     let s;
+    await seen;
+    if (!running || finished || ctx !== mine) return;
     try {
       // Phone voice filters remove blowing noise, so ask for them to be off.
       s = await navigator.mediaDevices.getUserMedia({
@@ -723,15 +737,21 @@ const Cake = (() => {
       finished = false;
       root.innerHTML = `<canvas draggable="false" aria-label="Red velvet cake"></canvas>
         <button class="candle" aria-label="First candle"></button><button class="candle" aria-label="Second candle"></button>
+        <svg class="wind" viewBox="0 0 320 130" aria-hidden="true">
+          <path pathLength="100" style="--d:0s" d="M316 42 C250 26 170 58 84 42 C52 36 44 8 66 6 C84 5 86 26 70 28"/>
+          <path pathLength="100" style="--d:.12s" d="M300 70 C230 56 140 86 14 66"/>
+          <path pathLength="100" style="--d:.26s" d="M318 98 C250 84 180 112 104 96 C78 91 66 112 82 121 C96 127 106 114 96 106"/>
+        </svg>
         <div class="wishcard" role="status" hidden><p>Make your wishes poopii</p><b class="count">10</b></div>`;
       for (const c of root.querySelectorAll(".candle")) {
         const out = () => { if (!c.classList.contains("out")) putOut(c); };
         c.addEventListener("click", out);
       }
-      openMic(); // must happen inside her tap, so before anything that waits
+      let shown;
+      openMic(new Promise((ok) => { shown = ok; }));
       let told = false; // the arrow comes once a slice is on the plate
       const canvas = root.querySelector("canvas");
-      return Flower.load().then((T) => { if (running && canvas.isConnected) clear = build(T, canvas, () => { if (!told) { told = true; done(); } }); });
+      return Flower.load().then((T) => { if (running && canvas.isConnected) { clear = build(T, canvas, () => { if (!told) { told = true; done(); } }); setTimeout(shown, 3000); } });
     },
     stop() { running = false; closeMic(); clear?.(); clear = null; },
   };
