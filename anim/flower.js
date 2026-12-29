@@ -275,6 +275,7 @@ const Flower = (() => {
     points(geo({ position: [wp, 3], aColor: [wc, 3] }), WING, B);
 
     let far = 10;
+    let aside = () => {}, moved = 0;
     resize = () => {
       const w = canvas.clientWidth, h = canvas.clientHeight;
       if (!w || !h) return;
@@ -286,13 +287,18 @@ const Flower = (() => {
       const strip = w < h ? (Math.min(w * 0.56, 240) * 0.41 + 34) / h : 0;
       const high = 4.6 / (1 - strip), across = 2.95 / cam.aspect, spare = (1 - strip) * Math.max(0, 1 - high / across);
       far = Math.max(high, across) / (2 * tan) + 0.8;
-      cam.setViewOffset(w, h, 0, (Math.max(0, strip - spare) / 2) * h, w, h);
+      const lift = (Math.max(0, strip - spare) / 2) * h;
+      // On wide screens the bouquet moves left to make room as the words are written.
+      aside = (k) => cam.setViewOffset(w, h, w < h ? 0 : 0.15 * w * k, lift, w, h);
+      aside(moved);
       U.uScale.value = renderer.domElement.height / (2 * tan);
     };
     resize();
     addEventListener("resize", resize);
 
     const draw = (t) => {
+      const move = step(END - 0.1, END + 1.1, t);
+      if (move !== moved) aside((moved = move));
       const zoom = step(9.4, 11.4, t) * (1 - step(11.7, 13.7, t));
       const at = butterflyAt(t), ahead = butterflyAt(t + 0.05), land = step(13.2, 14.3, t);
       cam.position.set(0, mix(0.75, 1.35, zoom), far * mix(1, 0.5, zoom));

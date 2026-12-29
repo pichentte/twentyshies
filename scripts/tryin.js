@@ -1,15 +1,17 @@
 // Page order, taps, and the picnic photos.
 (() => {
-  // Her photos go in the art folder; put their paths here, e.g. "art/name.webp".
-  // An empty string shows a placeholder.
-  const PHOTOS = ["", "", "", "", ""];
+  // Her photos. "at" is how far down the photo the square crop sits; "zoom" crops into the round one.
+  // tall and wide: left %, top %, tilt on the blanket, for phones and for laptops.
+  const PHOTOS = [
+    { src: "art/her/image2.jpeg", text: "my snotties poopi :(", at: "0%", tall: [3, 4, -6], wide: [3, 6, -5] },
+    { src: "art/her/image0.png", text: "poopi hot", zoom: 1.44, tall: [28, 35, -2], wide: [40, 5, -3] },
+    { src: "art/her/image3.jpeg", text: "nyom nyom", tall: [50, 7, 4], wide: [77, 7, 4] },
+    { src: "art/her/image1.jpeg", text: "YO POOPI", at: "22%", tall: [3, 64, 4], wide: [21.5, 44, 4] },
+    { src: "art/her/image5.jpeg", text: "mmwah poopi", at: "8%", tall: [44, 65, -4], wide: [59, 43, -4] },
+  ];
 
-  // The music file's path, e.g. "art/name.mp3". While this is empty there is no music and no button.
-  const MUSIC = "";
-
-  // left %, top %, tilt for each spot on the blanket, on tall and on wide screens
-  const TALL = [[5, 5, -7], [51, 9, 5], [27, 33, -2], [4, 60, 6], [47, 63, -5]];
-  const WIDE = [[4, 10, -6], [22, 42, 4], [40, 7, -3], [58, 44, 6], [76, 11, -4]];
+  // The music file's path. While this is empty there is no music and no button.
+  const MUSIC = "audio/bgmusic.mp3";
 
   const ORDER = ["box", "peek", "flower", "cake", "picnic", "letter"];
   const $ = (s) => document.querySelector(s);
@@ -176,33 +178,29 @@
   next.addEventListener("click", forward);
 
   // 4. Picnic
-  function polaroid(src) {
-    const b = document.createElement("button");
+  function polaroid({ src, text, at, zoom }) {
+    const b = document.createElement("button"), shot = document.createElement("span"), img = new Image(), caption = document.createElement("span");
     b.className = "polaroid";
-    b.setAttribute("aria-label", "Photo");
-    let inner;
-    if (src) {
-      inner = new Image();
-      inner.src = src;
-      inner.alt = "";
-    } else {
-      inner = document.createElement("span");
-      inner.className = "blank";
-      inner.textContent = "[PLACEHOLDER]";
-    }
-    b.append(inner);
+    shot.className = zoom ? "shot" : "shot whole";
+    img.src = src;
+    img.alt = "";
+    if (at) img.style.setProperty("--at", at);
+    if (zoom) img.style.setProperty("--zoom", zoom);
+    shot.append(img);
+    caption.className = "caption";
+    caption.textContent = text;
+    b.append(shot, caption);
     return b;
   }
-  PHOTOS.forEach((src, i) => {
-    const [x, y, r] = TALL[i % TALL.length], [wx, wy, wr] = WIDE[i % WIDE.length];
-    const p = polaroid(src);
+  for (const photo of PHOTOS) {
+    const [x, y, r] = photo.tall, [wx, wy, wr] = photo.wide, p = polaroid(photo);
     p.style.cssText = `--x:${x}%;--y:${y}%;--r:${r}deg;--wx:${wx}%;--wy:${wy}%;--wr:${wr}deg`;
     p.addEventListener("click", () => {
-      big.replaceChildren(polaroid(src));
+      big.replaceChildren(polaroid(photo));
       big.hidden = false;
     });
     $("#polaroids").append(p);
-  });
+  }
   big.addEventListener("click", () => { big.hidden = true; });
 
   // Her name: stretch each line to the full width.

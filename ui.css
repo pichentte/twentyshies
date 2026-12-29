@@ -71,22 +71,22 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 /* 2. Peekaboo */
 /* A film opening: night sky, a twinkle on each side, two credits, then the plushies come up. */
 .peek-page {
-  --p: min(100cqw, 60cqh); background-color: #1f1b3c;
+  --p: min(100cqw, 54cqh); background-color: #1f1b3c;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='220' fill='%23f7edd8'%3E%3Cpath d='M40 30l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM190 64l1.500 5 5 1.500-5 1.500-1.500 5-1.500-5-5-1.500 5-1.500zM110 150l2 6 6 2-6 2-2 6-2-6-6-2 6-2z'/%3E%3Cpath d='M90 70h2v2h-2zM150 20h2v2h-2zM230 130h3v3h-3zM30 120h2v2h-2zM170 190h2v2h-2zM60 200h3v3h-3zM220 14h2v2h-2z'/%3E%3C/svg%3E");
   animation: drift 40s linear infinite;
 }
 @keyframes drift { to { background-position: -260px 0; } }
 .plushies { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; width: var(--p); transform: translateY(101%); transform-origin: 50% 100%; animation: peek 3.4s 3.3s forwards, sway 2.4s 6.8s ease-in-out infinite; }
-.twinkle { position: absolute; bottom: calc(var(--p) * .85); width: min(44cqw, 32cqh); background: #35305e; border: 4px solid #fffdf3; box-shadow: 4px 5px 0 var(--ink); }
+.twinkle { position: absolute; bottom: calc(var(--p) * 1.08); width: min(42cqw, 22cqh); background: #35305e; border: 4px solid #fffdf3; box-shadow: 4px 5px 0 var(--ink); }
 .twinkle.left { left: 3cqw; rotate: -3deg; animation: from-left .9s .1s cubic-bezier(.2, .9, .3, 1) both; }
 .twinkle.right { right: 3cqw; rotate: 3deg; animation: from-right .9s .25s cubic-bezier(.2, .9, .3, 1) both; }
 @keyframes from-left { from { transform: translateX(-125%); } }
 @keyframes from-right { from { transform: translateX(125%); } }
-.credit { position: absolute; left: 0; right: 0; top: calc(60px + env(safe-area-inset-top)); text-align: center; color: var(--cream); text-transform: uppercase; visibility: hidden; }
+.credit { position: absolute; left: 0; right: 0; top: calc(50px + env(safe-area-inset-top)); text-align: center; color: var(--cream); text-transform: uppercase; visibility: hidden; }
 .credit small { display: block; font: 400 min(6.4cqw, 4cqh)/1.2 Anton, Impact, sans-serif; letter-spacing: .28em; width: max-content; margin: 0 auto; padding-left: .28em; background: #1f1b3c; }
 .credit b { font: 400 var(--f)/1.12 Anton, Impact, sans-serif; color: #f7c948; text-shadow: .04em .05em 0 var(--ink); }
-.credit.one { --f: min(31cqw, 17cqh); --t: .8s; animation: shot 2.5s .7s; }
-.credit.two { --f: min(20.5cqw, 17cqh); --t: 3.3s; animation: shot .1s 3.2s forwards; }
+.credit.one { --f: min(31cqw, 13.5cqh); --t: .8s; animation: shot 2.5s .7s; }
+.credit.two { --f: min(20.5cqw, 13.5cqh); --t: 3.3s; animation: shot .1s 3.2s forwards; }
 @keyframes shot { 0%, 100% { visibility: visible; } }
 
 /* Film title letters: they shoot in tall from above and below, snap into place, then drift apart. */
@@ -116,6 +116,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
 #gotyou path { clip-path: inset(-10% 100% -10% 0); }
 .said > #gotyou path { clip-path: inset(-10% -2% -10% 0); transition: clip-path 1.1s linear; }
 .said > #gotyou path + path { transition-delay: 1.1s; }
+#gotyou text { visibility: hidden; }
+.said > #gotyou text { visibility: visible; transition: visibility 0s 2.3s; }
 .glass { fill: #3b2f28; stroke: #6d584a; stroke-width: 1.6; }
 .halo { fill: var(--c); opacity: 0; }
 /* One bulb blinks to say: tap. */
@@ -154,7 +156,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
     repeating-linear-gradient(0deg, rgb(200 32 43 / .5) 0 var(--s), transparent var(--s) calc(2 * var(--s))),
     repeating-linear-gradient(90deg, rgb(200 32 43 / .5) 0 var(--s), transparent var(--s) calc(2 * var(--s)));
 }
-#polaroids { --w: min(43cqw, 30cqh); }
+#polaroids { --w: min(41cqw, 21.5cqh); }
 .polaroid {
   position: absolute; left: var(--x); top: var(--y); rotate: var(--r); width: var(--w);
   padding: calc(var(--w) * .056) calc(var(--w) * .056) calc(var(--w) * .21);
@@ -162,13 +164,16 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
   box-shadow: 5px 6px 0 rgb(23 18 15 / .85);
 }
 .polaroid:active { translate: 2px 2px; }
-.polaroid > * { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.shot { display: block; width: 100%; aspect-ratio: 1; overflow: hidden; }
+.shot img { width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--at, 50%); scale: var(--zoom, 1); }
+.caption { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--w) * .2); display: grid; place-items: center; white-space: nowrap; font: 400 calc(var(--w) * .118)/1 "Nanum Pen Script", cursive; color: var(--ink); }
 
-.blank { display: grid; place-items: center; background: #d9cbb0; color: var(--ink); font: 400 calc(var(--w) * .115)/1 Anton, Impact, sans-serif; }
 #big { position: absolute; inset: 0; z-index: 9; background: var(--red); display: grid; place-items: center; }
 #big { --w: min(88cqw, 72cqh); }
 #big .polaroid { position: relative; left: 0; top: 0; rotate: 0deg; }
-#big .polaroid > img { aspect-ratio: auto; max-height: 68cqh; object-fit: contain; }
+/* Enlarged: the whole photo, at its own shape. */
+#big .shot.whole { aspect-ratio: auto; }
+#big .shot.whole img { height: auto; max-height: 68cqh; object-fit: contain; }
 
 .letter-page { overflow-y: auto; padding: 9cqh 7cqw; }
 .note {
@@ -197,10 +202,10 @@ img { display: block; -webkit-user-drag: none; user-select: none; }
   .name { top: 0; bottom: 0; left: 4cqw; right: auto; width: 48cqw; display: flex; flex-direction: column; justify-content: center; }
   .box { left: 75%; width: min(40cqw, 88cqh); }
   .gingham { --s: 34px; }
-  #polaroids { --w: min(20cqw, 42cqh); }
+  #polaroids { --w: min(18.5cqw, 38cqh); }
   #polaroids .polaroid { left: var(--wx); top: var(--wy); rotate: var(--wr); }
   .letter-page { padding: 9cqh 7cqw; }
-  .flower-page > #gotyou { inset: 36cqh 5cqw auto auto; width: min(27cqw, 74cqh); }
+  .flower-page > #gotyou { inset: 36cqh 9cqw auto auto; width: min(34cqw, 84cqh); }
   .wishcard { left: 5cqw; top: 50%; translate: 0 -50%; width: min(27cqw, 330px); }
 }
 

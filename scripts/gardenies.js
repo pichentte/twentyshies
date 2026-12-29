@@ -354,10 +354,15 @@
     if (open) { box(13, 13, 3, 4, "#fffdf3"); box(18, 13, 3, 4, "#fffdf3"); box(13, 14, 1, 2, INK); box(18, 14, 1, 2, INK); }
   }));
 
+  const tune = new Audio("audio/mystery.mp3");
+  tune.preload = "none";
+  tune.volume = 0.7;
+  const quiet = () => { try { return localStorage.getItem("music") === "off"; } catch { return false; } }; // she muted the music
   let film = 0;
   function play() {
     if (busy) return;
     busy = true;
+    if (!quiet()) { tune.currentTime = 0; tune.play().catch(() => {}); }
     const my = ++film, g = air.getContext("2d");
     const actors = pets.map((p) => { const s = p.def.make(), el = document.createElement("div"); el.append(s.el); cast.append(el); return { s, el, state: "", x: 0, y: 0, left: false }; });
     const act = (a, state) => { if (a.state !== state) { a.state = state; a.s.set(state); } };
@@ -445,7 +450,11 @@
     };
     requestAnimationFrame(frame);
   }
-  function stopFilm() { film++; story.hidden = true; cast.replaceChildren(); busy = false; showRocks(); }
+  function stopFilm() { film++; tune.pause(); story.hidden = true; cast.replaceChildren(); busy = false; showRocks(); }
+  document.addEventListener("visibilitychange", () => { // the film waits while she is in another app, so the music does too
+    if (story.hidden) return;
+    if (document.hidden) tune.pause(); else if (!quiet()) tune.play().catch(() => {});
+  });
   $("#case").addEventListener("click", play);
   $("#leave").addEventListener("click", stopFilm);
   slates[1].addEventListener("click", stopFilm);
